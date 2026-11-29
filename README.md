@@ -13,3 +13,6 @@ Initialize the Fundoo Notes backend using Spring Boot, configure the required de
 
 #### Use Case 2: Configure Database and JPA Settings
 Configure the MySQL database connection and JPA properties in application.properties to enable database connectivity and ORM functionality.
+
+#### Use Case 3: Create User Entity and Repository
+Create the User entity to map user details to the MySQL database and implement the UserRepository interface to perform database operations using Spring Data JPA.
