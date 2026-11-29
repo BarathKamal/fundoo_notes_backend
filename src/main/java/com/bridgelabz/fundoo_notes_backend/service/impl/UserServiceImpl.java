@@ -8,6 +8,8 @@ import com.bridgelabz.fundoo_notes_backend.entity.User;
 import com.bridgelabz.fundoo_notes_backend.exception.InvalidCredentialsException;
 import com.bridgelabz.fundoo_notes_backend.exception.UserAlreadyExistsException;
 import com.bridgelabz.fundoo_notes_backend.exception.UserNotFoundException;
+import com.bridgelabz.fundoo_notes_backend.messaging.UserRegistrationEvent;
+import com.bridgelabz.fundoo_notes_backend.messaging.UserRegistrationProducer;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
 import com.bridgelabz.fundoo_notes_backend.service.UserService;
 import com.bridgelabz.fundoo_notes_backend.util.TokenUtil;
@@ -21,6 +23,7 @@ import org.springframework.stereotype.Service;
  * Uses BCrypt password verification and signed JWT generation for successful logins.
  */
 
+// UC13: Implement JMS-Based Asynchronous Messaging
 // UC11: Add Logging Statements at Important Service Points
 // UC7: Add Global Exception Classes and Handler
 @Service
@@ -31,14 +34,17 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenUtil tokenUtil;
+    private final UserRegistrationProducer registrationProducer;
 
     // Injects repository, password encoding, and JWT utility dependencies.
     public UserServiceImpl(UserRepository userRepository,
                            PasswordEncoder passwordEncoder,
-                           TokenUtil tokenUtil) {
+                           TokenUtil tokenUtil,
+                           UserRegistrationProducer registrationProducer) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenUtil = tokenUtil;
+        this.registrationProducer = registrationProducer;
     }
 
     // Registers a new user after checking for an existing email address.
@@ -56,6 +62,7 @@ public class UserServiceImpl implements UserService {
 
         log.debug("Encoding password and saving registration for user ID lookup");
         User savedUser = userRepository.save(user);
+        registrationProducer.publishRegistration(new UserRegistrationEvent(savedUser.getEmail()));
         log.info("User registered successfully with user ID {}", savedUser.getId());
         return new UserResponseDto(savedUser.getId(), savedUser.getFirstName(), savedUser.getEmail());
     }
