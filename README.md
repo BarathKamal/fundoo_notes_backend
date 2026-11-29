@@ -1,4 +1,4 @@
-## Fundoo Notes Backend
+﻿## Fundoo Notes Backend
 
 #### Description
 
@@ -16,3 +16,6 @@ Configure the MySQL database connection and JPA properties in application.proper
 
 #### Use Case 3: Create User Entity and Repository
 Create the User entity to map user details to the MySQL database and implement the UserRepository interface to perform database operations using Spring Data JPA.
+#### Use Case 4: Create Request and Response DTOs for Registration and Login
+Create registration and login request DTOs with validation and response DTOs that safely return user details or authentication information.
+
