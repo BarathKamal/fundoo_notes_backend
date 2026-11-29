@@ -5,6 +5,9 @@ import com.bridgelabz.fundoo_notes_backend.dto.request.UserRegisterRequestDto;
 import com.bridgelabz.fundoo_notes_backend.dto.response.LoginResponseDto;
 import com.bridgelabz.fundoo_notes_backend.dto.response.UserResponseDto;
 import com.bridgelabz.fundoo_notes_backend.entity.User;
+import com.bridgelabz.fundoo_notes_backend.exception.InvalidCredentialsException;
+import com.bridgelabz.fundoo_notes_backend.exception.UserAlreadyExistsException;
+import com.bridgelabz.fundoo_notes_backend.exception.UserNotFoundException;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
 import com.bridgelabz.fundoo_notes_backend.service.UserService;
 import com.bridgelabz.fundoo_notes_backend.util.TokenUtil;
@@ -16,7 +19,7 @@ import org.springframework.stereotype.Service;
  * Uses BCrypt password verification and signed JWT generation for successful logins.
  */
 
-// UC6: Add Password Encoding and Token Generation Utility
+// UC7: Add Global Exception Classes and Handler
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -37,7 +40,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponseDto register(UserRegisterRequestDto requestDto) {
         if (userRepository.findByEmail(requestDto.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("Email is already registered");
+            throw new UserAlreadyExistsException("Email is already registered");
         }
 
         User user = new User();
@@ -53,10 +56,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public LoginResponseDto login(LoginRequestDto requestDto) {
         User user = userRepository.findByEmail(requestDto.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         if (!passwordEncoder.matches(requestDto.getPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("Invalid credentials");
+            throw new InvalidCredentialsException("Invalid credentials");
         }
 
         String token = tokenUtil.generateToken(user.getId());
