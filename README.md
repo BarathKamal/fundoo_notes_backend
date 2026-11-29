@@ -22,4 +22,6 @@ Create registration and login request DTOs with validation and response DTOs tha
 Implement user registration and login flows using the service layer and expose REST endpoints for registration and login.
 #### Use Case 6: Add Password Encoding and JWT Token Generation Utility
 Implement BCrypt password encoding, password verification, and signed JWT token generation for successful user login.
+#### Use Case 7: Add Global Exception Classes and Handler
+Add custom user exceptions and centralized REST exception handling with consistent HTTP error responses.
 
