@@ -11,6 +11,8 @@ import com.bridgelabz.fundoo_notes_backend.exception.UserNotFoundException;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
 import com.bridgelabz.fundoo_notes_backend.service.UserService;
 import com.bridgelabz.fundoo_notes_backend.util.TokenUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -19,9 +21,12 @@ import org.springframework.stereotype.Service;
  * Uses BCrypt password verification and signed JWT generation for successful logins.
  */
 
+// UC11: Add Logging Statements at Important Service Points
 // UC7: Add Global Exception Classes and Handler
 @Service
 public class UserServiceImpl implements UserService {
+
+    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -40,6 +45,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponseDto register(UserRegisterRequestDto requestDto) {
         if (userRepository.findByEmail(requestDto.getEmail()).isPresent()) {
+            log.warn("Registration rejected because email is already registered");
             throw new UserAlreadyExistsException("Email is already registered");
         }
 
@@ -48,7 +54,9 @@ public class UserServiceImpl implements UserService {
         user.setEmail(requestDto.getEmail());
         user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
 
+        log.debug("Encoding password and saving registration for user ID lookup");
         User savedUser = userRepository.save(user);
+        log.info("User registered successfully with user ID {}", savedUser.getId());
         return new UserResponseDto(savedUser.getId(), savedUser.getFirstName(), savedUser.getEmail());
     }
 
@@ -56,13 +64,19 @@ public class UserServiceImpl implements UserService {
     @Override
     public LoginResponseDto login(LoginRequestDto requestDto) {
         User user = userRepository.findByEmail(requestDto.getEmail())
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> {
+                    log.warn("Login rejected because no matching user was found");
+                    return new UserNotFoundException("User not found");
+                });
 
         if (!passwordEncoder.matches(requestDto.getPassword(), user.getPassword())) {
+            log.warn("Login rejected due to invalid credentials for user ID {}", user.getId());
             throw new InvalidCredentialsException("Invalid credentials");
         }
 
+        log.debug("Password matched successfully for user ID {}", user.getId());
         String token = tokenUtil.generateToken(user.getId());
+        log.info("Login successful for user ID {}", user.getId());
         return new LoginResponseDto(token, "Login successful");
     }
 }

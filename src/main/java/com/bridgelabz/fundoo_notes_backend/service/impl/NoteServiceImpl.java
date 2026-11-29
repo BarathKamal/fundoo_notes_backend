@@ -10,6 +10,8 @@ import com.bridgelabz.fundoo_notes_backend.repository.NoteRepository;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
 import com.bridgelabz.fundoo_notes_backend.service.NoteService;
 import com.bridgelabz.fundoo_notes_backend.util.TokenUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,10 +21,13 @@ import java.util.List;
  * Maps persisted Note entities to API-safe response DTOs.
  */
 
+// UC11: Add Logging Statements at Important Service Points
 // UC10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
 // UC9: Implement NoteService and NoteController for Create and Read Operations
 @Service
 public class NoteServiceImpl implements NoteService {
+
+    private static final Logger log = LoggerFactory.getLogger(NoteServiceImpl.class);
 
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
@@ -42,7 +47,10 @@ public class NoteServiceImpl implements NoteService {
     public NoteResponseDto createNote(NoteRequestDto requestDto, String authorizationHeader) {
         Long userId = tokenUtil.extractUserId(authorizationHeader);
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> {
+                    log.warn("Note creation rejected because user ID {} was not found", userId);
+                    return new UserNotFoundException("User not found");
+                });
 
         Note note = new Note();
         note.setTitle(requestDto.getTitle());
@@ -52,7 +60,9 @@ public class NoteServiceImpl implements NoteService {
         note.setTrashed(false);
         note.setUser(user);
 
+        log.debug("Creating note for user ID {}", userId);
         Note savedNote = noteRepository.save(note);
+        log.info("Note created with note ID {} for user ID {}", savedNote.getId(), userId);
         return toResponseDto(savedNote);
     }
 
@@ -60,18 +70,24 @@ public class NoteServiceImpl implements NoteService {
     @Override
     public List<NoteResponseDto> getAllNotes(String authorizationHeader) {
         Long userId = tokenUtil.extractUserId(authorizationHeader);
-        return noteRepository.findByUserId(userId).stream()
+        List<NoteResponseDto> notes = noteRepository.findByUserId(userId).stream()
                 .map(this::toResponseDto)
                 .toList();
+        log.info("Retrieved {} note(s) for user ID {}", notes.size(), userId);
+        return notes;
     }
 
     // Finds an owned note or rejects missing and foreign-note access consistently.
     private Note findOwnedNote(Long noteId, String authorizationHeader) {
         Long userId = tokenUtil.extractUserId(authorizationHeader);
         Note note = noteRepository.findById(noteId)
-                .orElseThrow(() -> new NoteNotFoundException("Note not found"));
+                .orElseThrow(() -> {
+                    log.warn("Note ID {} was not found for user ID {}", noteId, userId);
+                    return new NoteNotFoundException("Note not found");
+                });
 
         if (!note.getUser().getId().equals(userId)) {
+            log.warn("User ID {} attempted to access note ID {} owned by another user", userId, noteId);
             throw new NoteNotFoundException("Note not found");
         }
         return note;
@@ -82,7 +98,9 @@ public class NoteServiceImpl implements NoteService {
     public NoteResponseDto pinNote(Long noteId, String token) {
         Note note = findOwnedNote(noteId, token);
         note.setPinned(!note.isPinned());
-        return toResponseDto(noteRepository.save(note));
+        Note savedNote = noteRepository.save(note);
+        log.info("Toggled pinned state to {} for note ID {}", savedNote.isPinned(), noteId);
+        return toResponseDto(savedNote);
     }
 
     // Toggles only the archived state of a note owned by the authenticated user.
@@ -90,7 +108,9 @@ public class NoteServiceImpl implements NoteService {
     public NoteResponseDto archiveNote(Long noteId, String token) {
         Note note = findOwnedNote(noteId, token);
         note.setArchived(!note.isArchived());
-        return toResponseDto(noteRepository.save(note));
+        Note savedNote = noteRepository.save(note);
+        log.info("Toggled archived state to {} for note ID {}", savedNote.isArchived(), noteId);
+        return toResponseDto(savedNote);
     }
 
     // Toggles only the trashed state of a note owned by the authenticated user.
@@ -98,7 +118,9 @@ public class NoteServiceImpl implements NoteService {
     public NoteResponseDto trashNote(Long noteId, String token) {
         Note note = findOwnedNote(noteId, token);
         note.setTrashed(!note.isTrashed());
-        return toResponseDto(noteRepository.save(note));
+        Note savedNote = noteRepository.save(note);
+        log.info("Toggled trashed state to {} for note ID {}", savedNote.isTrashed(), noteId);
+        return toResponseDto(savedNote);
     }
 
     // Maps a Note entity to a response DTO without exposing the User entity.
