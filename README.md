@@ -18,4 +18,6 @@ Configure the MySQL database connection and JPA properties in application.proper
 Create the User entity to map user details to the MySQL database and implement the UserRepository interface to perform database operations using Spring Data JPA.
 #### Use Case 4: Create Request and Response DTOs for Registration and Login
 Create registration and login request DTOs with validation and response DTOs that safely return user details or authentication information.
+#### Use Case 5: Implement UserService and UserController
+Implement user registration and login flows using the service layer and expose REST endpoints for registration and login.
 
