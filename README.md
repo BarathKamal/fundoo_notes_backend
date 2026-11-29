@@ -30,4 +30,6 @@ Create the Note entity and repository for note persistence and user-note relatio
 Implement authenticated note creation and retrieval APIs using JWT user identity and note repository operations.
 #### Use Case 10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
 Add toggle endpoints for note pin, archive, and trash states with authenticated ownership validation.
+#### Use Case 11: Add Logging Statements at Important Service Points
+Add structured SLF4J INFO, DEBUG, and WARN logging to important user and note service operations without exposing sensitive data.
 
