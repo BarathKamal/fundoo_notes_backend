@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -20,6 +22,7 @@ import java.util.List;
  * Delegates JWT extraction and note persistence to the note service layer.
  */
 
+// UC10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
 // UC9: Implement NoteService and NoteController for Create and Read Operations
 @RestController
 @RequestMapping("/api/notes")
@@ -39,6 +42,30 @@ public class NoteController {
             @RequestHeader("Authorization") String authorizationHeader) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(noteService.createNote(requestDto, authorizationHeader));
+    }
+
+    // Toggles the pinned state of an owned note and returns HTTP 200.
+    @PatchMapping("/{noteId}/pin")
+    public ResponseEntity<NoteResponseDto> pinNote(
+            @PathVariable Long noteId,
+            @RequestHeader("Authorization") String authorizationHeader) {
+        return ResponseEntity.ok(noteService.pinNote(noteId, authorizationHeader));
+    }
+
+    // Toggles the archived state of an owned note and returns HTTP 200.
+    @PatchMapping("/{noteId}/archive")
+    public ResponseEntity<NoteResponseDto> archiveNote(
+            @PathVariable Long noteId,
+            @RequestHeader("Authorization") String authorizationHeader) {
+        return ResponseEntity.ok(noteService.archiveNote(noteId, authorizationHeader));
+    }
+
+    // Toggles the trashed state of an owned note and returns HTTP 200.
+    @PatchMapping("/{noteId}/trash")
+    public ResponseEntity<NoteResponseDto> trashNote(
+            @PathVariable Long noteId,
+            @RequestHeader("Authorization") String authorizationHeader) {
+        return ResponseEntity.ok(noteService.trashNote(noteId, authorizationHeader));
     }
 
     // Retrieves notes owned by the authenticated user and returns HTTP 200.

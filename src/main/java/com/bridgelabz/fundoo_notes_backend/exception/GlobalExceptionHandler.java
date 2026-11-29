@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
  * Prevents internal exception details from being exposed to API consumers.
  */
 
+// UC10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
 // UC7: Add Global Exception Classes and Handler
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -26,6 +27,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleUserAlreadyExists(UserAlreadyExistsException exception) {
         HttpStatus status = HttpStatus.CONFLICT;
+        return ResponseEntity.status(status).body(createErrorResponse(exception.getMessage(), status));
+    }
+
+    // Handles requests for notes that do not exist or are owned by another user.
+    @ExceptionHandler(NoteNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoteNotFound(NoteNotFoundException exception) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
         return ResponseEntity.status(status).body(createErrorResponse(exception.getMessage(), status));
     }
 

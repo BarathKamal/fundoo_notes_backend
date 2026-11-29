@@ -10,6 +10,7 @@ import java.util.List;
  * Authentication is supplied to service methods through the Authorization header.
  */
 
+// UC10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
 // UC9: Implement NoteService and NoteController for Create and Read Operations
 public interface NoteService {
 
@@ -18,4 +19,13 @@ public interface NoteService {
 
     // Retrieves all notes owned by the user identified by the Authorization token.
     List<NoteResponseDto> getAllNotes(String authorizationHeader);
+
+    // Toggles the pinned state of an owned note.
+    NoteResponseDto pinNote(Long noteId, String token);
+
+    // Toggles the archived state of an owned note.
+    NoteResponseDto archiveNote(Long noteId, String token);
+
+    // Toggles the trashed state of an owned note.
+    NoteResponseDto trashNote(Long noteId, String token);
 }

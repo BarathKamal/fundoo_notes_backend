@@ -4,6 +4,7 @@ import com.bridgelabz.fundoo_notes_backend.dto.request.NoteRequestDto;
 import com.bridgelabz.fundoo_notes_backend.dto.response.NoteResponseDto;
 import com.bridgelabz.fundoo_notes_backend.entity.Note;
 import com.bridgelabz.fundoo_notes_backend.entity.User;
+import com.bridgelabz.fundoo_notes_backend.exception.NoteNotFoundException;
 import com.bridgelabz.fundoo_notes_backend.exception.UserNotFoundException;
 import com.bridgelabz.fundoo_notes_backend.repository.NoteRepository;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
@@ -18,6 +19,7 @@ import java.util.List;
  * Maps persisted Note entities to API-safe response DTOs.
  */
 
+// UC10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
 // UC9: Implement NoteService and NoteController for Create and Read Operations
 @Service
 public class NoteServiceImpl implements NoteService {
@@ -61,6 +63,42 @@ public class NoteServiceImpl implements NoteService {
         return noteRepository.findByUserId(userId).stream()
                 .map(this::toResponseDto)
                 .toList();
+    }
+
+    // Finds an owned note or rejects missing and foreign-note access consistently.
+    private Note findOwnedNote(Long noteId, String authorizationHeader) {
+        Long userId = tokenUtil.extractUserId(authorizationHeader);
+        Note note = noteRepository.findById(noteId)
+                .orElseThrow(() -> new NoteNotFoundException("Note not found"));
+
+        if (!note.getUser().getId().equals(userId)) {
+            throw new NoteNotFoundException("Note not found");
+        }
+        return note;
+    }
+
+    // Toggles only the pinned state of a note owned by the authenticated user.
+    @Override
+    public NoteResponseDto pinNote(Long noteId, String token) {
+        Note note = findOwnedNote(noteId, token);
+        note.setPinned(!note.isPinned());
+        return toResponseDto(noteRepository.save(note));
+    }
+
+    // Toggles only the archived state of a note owned by the authenticated user.
+    @Override
+    public NoteResponseDto archiveNote(Long noteId, String token) {
+        Note note = findOwnedNote(noteId, token);
+        note.setArchived(!note.isArchived());
+        return toResponseDto(noteRepository.save(note));
+    }
+
+    // Toggles only the trashed state of a note owned by the authenticated user.
+    @Override
+    public NoteResponseDto trashNote(Long noteId, String token) {
+        Note note = findOwnedNote(noteId, token);
+        note.setTrashed(!note.isTrashed());
+        return toResponseDto(noteRepository.save(note));
     }
 
     // Maps a Note entity to a response DTO without exposing the User entity.
