@@ -26,4 +26,6 @@ Implement BCrypt password encoding, password verification, and signed JWT token 
 Add custom user exceptions and centralized REST exception handling with consistent HTTP error responses.
 #### Use Case 8: Create Note Entity and NoteRepository
 Create the Note entity and repository for note persistence and user-note relationships.
+#### Use Case 9: Implement NoteService and NoteController for Create and Read Operations
+Implement authenticated note creation and retrieval APIs using JWT user identity and note repository operations.
 
