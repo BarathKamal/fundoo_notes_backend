@@ -1,7 +1,9 @@
 package com.bridgelabz.fundoo_notes_backend.util;
 
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import com.bridgelabz.fundoo_notes_backend.exception.InvalidCredentialsException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -10,10 +12,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 /**
- * Generates signed JWT tokens for authenticated Fundoo Notes users.
- * Reads the signing secret and expiration duration from application properties.
+ * Generates and parses signed JWT tokens for authenticated Fundoo Notes users.
+ * Uses configured signing credentials and expiration duration from application properties.
  */
 
+// UC9: Implement NoteService and NoteController for Create and Read Operations
 // UC6: Add Password Encoding and Token Generation Utility
 @Component
 public class TokenUtil {
@@ -39,5 +42,29 @@ public class TokenUtil {
                 .expiration(expiresAt)
                 .signWith(signingKey)
                 .compact();
+    }
+
+    // Extracts and validates a Bearer token, then returns the user ID subject.
+    public Long extractUserId(String authorizationHeader) {
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            throw new InvalidCredentialsException("Invalid or missing authorization token");
+        }
+
+        String token = authorizationHeader.substring(7).trim();
+        if (token.isEmpty()) {
+            throw new InvalidCredentialsException("Invalid or missing authorization token");
+        }
+
+        try {
+            String subject = Jwts.parser()
+                    .verifyWith(signingKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload()
+                    .getSubject();
+            return Long.valueOf(subject);
+        } catch (JwtException | IllegalArgumentException exception) {
+            throw new InvalidCredentialsException("Invalid or expired authorization token");
+        }
     }
 }

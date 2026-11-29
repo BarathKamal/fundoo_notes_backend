@@ -14,6 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Exposes a BCrypt password encoder as a reusable Spring bean.
  */
 
+// UC9: Implement NoteService and NoteController for Create and Read Operations
 // UC6: Add Password Encoding and Token Generation Utility
 @Configuration
 @EnableWebSecurity
@@ -26,6 +27,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/users/register", "/api/users/login").permitAll()
+                        .requestMatchers("/api/notes/**").permitAll()
                         .anyRequest().authenticated()
                 );
         return http.build();
