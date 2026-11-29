@@ -32,4 +32,6 @@ Implement authenticated note creation and retrieval APIs using JWT user identity
 Add toggle endpoints for note pin, archive, and trash states with authenticated ownership validation.
 #### Use Case 11: Add Logging Statements at Important Service Points
 Add structured SLF4J INFO, DEBUG, and WARN logging to important user and note service operations without exposing sensitive data.
+#### Use Case 13: Implement JMS-Based Asynchronous Messaging
+Integrate ActiveMQ JMS messaging for asynchronous registration notifications after successful user registration.
 
