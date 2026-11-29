@@ -1,0 +1,9 @@
+## Fundoo Notes Backend
+
+#### Description
+
+Fundoo Notes is a Spring Boot-based, token-authenticated note management application that allows users to register, log in, and securely manage their personal notes. 
+
+It provides features such as creating, updating, deleting, pinning, archiving, trash management, labels, search, reminders, and notifications. 
+
+The project also incorporates backend concepts like Spring Data JPA, REST APIs, exception handling, caching, asynchronous processing, and messaging to build a scalable backend system.
