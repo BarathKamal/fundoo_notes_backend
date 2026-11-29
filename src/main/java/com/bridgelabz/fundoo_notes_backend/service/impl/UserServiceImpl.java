@@ -7,22 +7,30 @@ import com.bridgelabz.fundoo_notes_backend.dto.response.UserResponseDto;
 import com.bridgelabz.fundoo_notes_backend.entity.User;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
 import com.bridgelabz.fundoo_notes_backend.service.UserService;
+import com.bridgelabz.fundoo_notes_backend.util.TokenUtil;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 /**
  * Implements user registration and login service operations using UserRepository.
- * Password verification and JWT generation are explicitly deferred to UC6.
+ * Uses BCrypt password verification and signed JWT generation for successful logins.
  */
 
-// UC5: Implement UserService and UserController
+// UC6: Add Password Encoding and Token Generation Utility
 @Service
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final TokenUtil tokenUtil;
 
-    // Injects the repository required for user persistence and lookup.
-    public UserServiceImpl(UserRepository userRepository) {
+    // Injects repository, password encoding, and JWT utility dependencies.
+    public UserServiceImpl(UserRepository userRepository,
+                           PasswordEncoder passwordEncoder,
+                           TokenUtil tokenUtil) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.tokenUtil = tokenUtil;
     }
 
     // Registers a new user after checking for an existing email address.
@@ -35,20 +43,23 @@ public class UserServiceImpl implements UserService {
         User user = new User();
         user.setFirstName(requestDto.getFirstName());
         user.setEmail(requestDto.getEmail());
-        user.setPassword(requestDto.getPassword());
+        user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
 
         User savedUser = userRepository.save(user);
         return new UserResponseDto(savedUser.getId(), savedUser.getFirstName(), savedUser.getEmail());
     }
 
-    // Locates a user and marks password verification and JWT generation for UC6.
+    // Verifies credentials and generates a JWT after a successful login.
     @Override
     public LoginResponseDto login(LoginRequestDto requestDto) {
         User user = userRepository.findByEmail(requestDto.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
-        // UC6: Verify requestDto.getPassword() against user.getPassword().
-        // UC6: Generate and return a real JWT token instead of a null token.
-        return new LoginResponseDto(null, "Login user lookup completed; authentication pending UC6 integration");
+        if (!passwordEncoder.matches(requestDto.getPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("Invalid credentials");
+        }
+
+        String token = tokenUtil.generateToken(user.getId());
+        return new LoginResponseDto(token, "Login successful");
     }
 }
