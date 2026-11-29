@@ -28,4 +28,6 @@ Add custom user exceptions and centralized REST exception handling with consiste
 Create the Note entity and repository for note persistence and user-note relationships.
 #### Use Case 9: Implement NoteService and NoteController for Create and Read Operations
 Implement authenticated note creation and retrieval APIs using JWT user identity and note repository operations.
+#### Use Case 10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
+Add toggle endpoints for note pin, archive, and trash states with authenticated ownership validation.
 
