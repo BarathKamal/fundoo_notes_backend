@@ -24,4 +24,6 @@ Implement user registration and login flows using the service layer and expose R
 Implement BCrypt password encoding, password verification, and signed JWT token generation for successful user login.
 #### Use Case 7: Add Global Exception Classes and Handler
 Add custom user exceptions and centralized REST exception handling with consistent HTTP error responses.
+#### Use Case 8: Create Note Entity and NoteRepository
+Create the Note entity and repository for note persistence and user-note relationships.
 
