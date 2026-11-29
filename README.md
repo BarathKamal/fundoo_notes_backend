@@ -10,3 +10,6 @@ The project also incorporates backend concepts like Spring Data JPA, REST APIs, 
 
 #### Use Case 1: Create Spring Boot Project and Set Up Package Structure
 Initialize the Fundoo Notes backend using Spring Boot, configure the required dependencies, and establish the base package structure for organized development.
+
+#### Use Case 2: Configure Database and JPA Settings
+Configure the MySQL database connection and JPA properties in application.properties to enable database connectivity and ORM functionality.
