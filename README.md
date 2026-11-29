@@ -20,4 +20,6 @@ Create the User entity to map user details to the MySQL database and implement t
 Create registration and login request DTOs with validation and response DTOs that safely return user details or authentication information.
 #### Use Case 5: Implement UserService and UserController
 Implement user registration and login flows using the service layer and expose REST endpoints for registration and login.
+#### Use Case 6: Add Password Encoding and JWT Token Generation Utility
+Implement BCrypt password encoding, password verification, and signed JWT token generation for successful user login.
 
