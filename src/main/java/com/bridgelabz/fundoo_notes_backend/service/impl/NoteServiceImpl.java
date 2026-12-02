@@ -6,6 +6,8 @@ import com.bridgelabz.fundoo_notes_backend.entity.Note;
 import com.bridgelabz.fundoo_notes_backend.entity.User;
 import com.bridgelabz.fundoo_notes_backend.exception.NoteNotFoundException;
 import com.bridgelabz.fundoo_notes_backend.exception.UserNotFoundException;
+import com.bridgelabz.fundoo_notes_backend.messaging.rabbitmq.NoteCreatedEvent;
+import com.bridgelabz.fundoo_notes_backend.messaging.rabbitmq.NoteCreatedProducer;
 import com.bridgelabz.fundoo_notes_backend.repository.NoteRepository;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
 import com.bridgelabz.fundoo_notes_backend.service.NoteService;
@@ -21,6 +23,7 @@ import java.util.List;
  * Maps persisted Note entities to API-safe response DTOs.
  */
 
+// UC14: Implement RabbitMQ-Based Asynchronous Messaging
 // UC11: Add Logging Statements at Important Service Points
 // UC10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
 // UC9: Implement NoteService and NoteController for Create and Read Operations
@@ -32,14 +35,17 @@ public class NoteServiceImpl implements NoteService {
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
     private final TokenUtil tokenUtil;
+    private final NoteCreatedProducer noteCreatedProducer;
 
     // Injects note persistence, user lookup, and JWT parsing dependencies.
     public NoteServiceImpl(NoteRepository noteRepository,
                            UserRepository userRepository,
-                           TokenUtil tokenUtil) {
+                           TokenUtil tokenUtil,
+                           NoteCreatedProducer noteCreatedProducer) {
         this.noteRepository = noteRepository;
         this.userRepository = userRepository;
         this.tokenUtil = tokenUtil;
+        this.noteCreatedProducer = noteCreatedProducer;
     }
 
     // Creates a note owned by the authenticated user identified in the token.
@@ -62,6 +68,7 @@ public class NoteServiceImpl implements NoteService {
 
         log.debug("Creating note for user ID {}", userId);
         Note savedNote = noteRepository.save(note);
+        noteCreatedProducer.publishNoteCreated(new NoteCreatedEvent(savedNote.getId(), userId));
         log.info("Note created with note ID {} for user ID {}", savedNote.getId(), userId);
         return toResponseDto(savedNote);
     }

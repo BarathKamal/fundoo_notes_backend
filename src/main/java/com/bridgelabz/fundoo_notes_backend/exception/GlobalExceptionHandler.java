@@ -1,5 +1,7 @@
 package com.bridgelabz.fundoo_notes_backend.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -17,6 +19,8 @@ import java.time.LocalDateTime;
 // UC7: Add Global Exception Classes and Handler
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // Creates an error response for the supplied HTTP status and message.
     private ErrorResponse createErrorResponse(String message, HttpStatus status) {
@@ -65,6 +69,7 @@ public class GlobalExceptionHandler {
     // Handles unexpected server exceptions without exposing internal details.
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpectedException(Exception exception) {
+        logger.error("Unexpected application error", exception);
         HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
         return ResponseEntity.status(status)
                 .body(createErrorResponse("An unexpected error occurred", status));
