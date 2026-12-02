@@ -1,6 +1,7 @@
 package com.bridgelabz.fundoo_notes_backend.service.impl;
 
 import com.bridgelabz.fundoo_notes_backend.dto.request.NoteRequestDto;
+import com.bridgelabz.fundoo_notes_backend.dto.request.NoteUpdateRequestDto;
 import com.bridgelabz.fundoo_notes_backend.dto.response.NoteResponseDto;
 import com.bridgelabz.fundoo_notes_backend.entity.Note;
 import com.bridgelabz.fundoo_notes_backend.entity.User;
@@ -14,6 +15,7 @@ import com.bridgelabz.fundoo_notes_backend.service.NoteService;
 import com.bridgelabz.fundoo_notes_backend.util.TokenUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,7 @@ import java.util.List;
  * Maps persisted Note entities to API-safe response DTOs.
  */
 
+// UC16: Note CRUD and Redis Caching
 // UC16: Spring Caching
 // UC14: Implement RabbitMQ-Based Asynchronous Messaging
 // UC11: Add Logging Statements at Important Service Points
@@ -86,6 +89,36 @@ public class NoteServiceImpl implements NoteService {
                 .toList();
         log.info("Retrieved {} note(s) for user ID {}", notes.size(), userId);
         return notes;
+    }
+
+    // Retrieves one owned note and caches it under the authenticated user and note IDs.
+    @Cacheable(cacheNames = "notes", key = "@tokenUtil.extractUserId(#authorizationHeader) + ':' + #noteId")
+    @Override
+    public NoteResponseDto getNoteById(Long noteId, String authorizationHeader) {
+        return toResponseDto(findOwnedNote(noteId, authorizationHeader));
+    }
+
+    // Updates editable fields on an owned note and refreshes its cache entry.
+    @CachePut(cacheNames = "notes", key = "@tokenUtil.extractUserId(#authorizationHeader) + ':' + #noteId")
+    @Override
+    public NoteResponseDto updateNote(Long noteId,
+                                      NoteUpdateRequestDto requestDto,
+                                      String authorizationHeader) {
+        Note note = findOwnedNote(noteId, authorizationHeader);
+        note.setTitle(requestDto.getTitle());
+        note.setDescription(requestDto.getDescription());
+        Note savedNote = noteRepository.save(note);
+        log.info("Updated note ID {} for authenticated owner", noteId);
+        return toResponseDto(savedNote);
+    }
+
+    // Permanently deletes an owned note and evicts its cache entry.
+    @CacheEvict(cacheNames = "notes", key = "@tokenUtil.extractUserId(#authorizationHeader) + ':' + #noteId")
+    @Override
+    public void deleteNote(Long noteId, String authorizationHeader) {
+        Note note = findOwnedNote(noteId, authorizationHeader);
+        noteRepository.delete(note);
+        log.info("Deleted note ID {} for authenticated owner", noteId);
     }
 
     // Finds an owned note or rejects missing and foreign-note access consistently.
