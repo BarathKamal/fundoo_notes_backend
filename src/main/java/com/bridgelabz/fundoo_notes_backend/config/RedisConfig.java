@@ -2,6 +2,11 @@ package com.bridgelabz.fundoo_notes_backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.data.redis.cache.RedisCacheConfiguration;
+import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.cache.RedisCacheWriter;
+import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
@@ -9,13 +14,17 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Duration;
+
 /**
  * Configures Redis key and value serializers for Fundoo Notes data operations.
  * Uses string keys and JSON-safe object values through RedisTemplate.
  */
 
+// UC16: Spring Caching
 // UC15: Redis Integration
 @Configuration
+@EnableCaching
 public class RedisConfig {
 
     // Creates a RedisTemplate with safe string-key and JSON-object serializers.
@@ -34,5 +43,24 @@ public class RedisConfig {
         template.setHashValueSerializer(valueSerializer);
         template.afterPropertiesSet();
         return template;
+    }
+
+    // Creates a Redis-backed Spring cache manager with safe JSON values and a 10-minute TTL.
+    @Bean
+    public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory,
+                                         ObjectMapper objectMapper) {
+        RedisSerializer<Object> valueSerializer = new GenericJacksonJsonRedisSerializer(objectMapper);
+        RedisCacheConfiguration cacheConfiguration = RedisCacheConfiguration.defaultCacheConfig()
+                .entryTtl(Duration.ofMinutes(10))
+                .disableCachingNullValues()
+                .serializeKeysWith(RedisSerializationContext.SerializationPair
+                        .fromSerializer(new StringRedisSerializer()))
+                .serializeValuesWith(RedisSerializationContext.SerializationPair
+                        .fromSerializer(valueSerializer));
+
+        return RedisCacheManager.builder(
+                        RedisCacheWriter.nonLockingRedisCacheWriter(connectionFactory))
+                .cacheDefaults(cacheConfiguration)
+                .build();
     }
 }

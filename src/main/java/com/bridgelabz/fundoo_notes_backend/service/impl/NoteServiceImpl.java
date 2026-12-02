@@ -14,6 +14,8 @@ import com.bridgelabz.fundoo_notes_backend.service.NoteService;
 import com.bridgelabz.fundoo_notes_backend.util.TokenUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,6 +25,7 @@ import java.util.List;
  * Maps persisted Note entities to API-safe response DTOs.
  */
 
+// UC16: Spring Caching
 // UC14: Implement RabbitMQ-Based Asynchronous Messaging
 // UC11: Add Logging Statements at Important Service Points
 // UC10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
@@ -74,6 +77,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Retrieves all notes owned by the authenticated user identified in the token.
+    @Cacheable(cacheNames = "notes", key = "@tokenUtil.extractUserId(#authorizationHeader)")
     @Override
     public List<NoteResponseDto> getAllNotes(String authorizationHeader) {
         Long userId = tokenUtil.extractUserId(authorizationHeader);
@@ -101,6 +105,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Toggles only the pinned state of a note owned by the authenticated user.
+    @CachePut(cacheNames = "notes", key = "@tokenUtil.extractUserId(#token) + ':' + #noteId")
     @Override
     public NoteResponseDto pinNote(Long noteId, String token) {
         Note note = findOwnedNote(noteId, token);
@@ -111,6 +116,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Toggles only the archived state of a note owned by the authenticated user.
+    @CachePut(cacheNames = "notes", key = "@tokenUtil.extractUserId(#token) + ':' + #noteId")
     @Override
     public NoteResponseDto archiveNote(Long noteId, String token) {
         Note note = findOwnedNote(noteId, token);
@@ -121,6 +127,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Toggles only the trashed state of a note owned by the authenticated user.
+    @CachePut(cacheNames = "notes", key = "@tokenUtil.extractUserId(#token) + ':' + #noteId")
     @Override
     public NoteResponseDto trashNote(Long noteId, String token) {
         Note note = findOwnedNote(noteId, token);

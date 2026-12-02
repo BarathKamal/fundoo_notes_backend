@@ -10,6 +10,7 @@ import java.util.List;
  * Authentication is supplied to service methods through the Authorization header.
  */
 
+// UC16: Spring Caching
 // UC10: Add PATCH Endpoints for Pin, Archive, and Trash State Changes
 // UC9: Implement NoteService and NoteController for Create and Read Operations
 public interface NoteService {
