@@ -15,6 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
  */
 
 // UC9: Implement NoteService and NoteController for Create and Read Operations
+// UC15: Redis Integration
 // UC6: Add Password Encoding and Token Generation Utility
 @Configuration
 @EnableWebSecurity
@@ -28,6 +29,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/users/register", "/api/users/login").permitAll()
                         .requestMatchers("/api/notes/**").permitAll()
+                        .requestMatchers("/api/redis-test/**").permitAll()
                         .anyRequest().authenticated()
                 );
         return http.build();
