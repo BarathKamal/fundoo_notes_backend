@@ -40,4 +40,6 @@ Integrate RabbitMQ note-created events with a direct exchange, durable queue, ro
 Integrate Redis key-value storage with a configurable RedisTemplate and dedicated set, get, and delete test endpoints.
 #### Use Case 16: Spring Caching with Redis
 Configure Redis-backed Spring caching with JSON note serialization and ownership-safe cache keys.
+#### Use Case 18: Spring Batch Integration
+Integrate a JDBC-backed Spring Batch note-processing job with MySQL metadata tables and controlled execution/status endpoints.
 
