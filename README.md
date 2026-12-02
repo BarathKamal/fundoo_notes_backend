@@ -34,4 +34,6 @@ Add toggle endpoints for note pin, archive, and trash states with authenticated 
 Add structured SLF4J INFO, DEBUG, and WARN logging to important user and note service operations without exposing sensitive data.
 #### Use Case 13: Implement JMS-Based Asynchronous Messaging
 Integrate ActiveMQ JMS messaging for asynchronous registration notifications after successful user registration.
+#### Use Case 14: Implement RabbitMQ-Based Asynchronous Messaging
+Integrate RabbitMQ note-created events with a direct exchange, durable queue, routing key, JSON serialization, producer, and consumer.
 
