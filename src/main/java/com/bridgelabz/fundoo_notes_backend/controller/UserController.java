@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Delegates business logic to the UserService implementation.
  */
 
+// UC17: Token and OTP Caching
 // UC5: Implement UserService and UserController
 @RestController
 @RequestMapping("/api/users")
@@ -34,6 +36,13 @@ public class UserController {
     @PostMapping("/register")
     public ResponseEntity<UserResponseDto> register(@Valid @RequestBody UserRegisterRequestDto requestDto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(requestDto));
+    }
+
+    // Invalidates the bearer token and returns a logout success response.
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(@RequestHeader("Authorization") String authorizationHeader) {
+        userService.logout(authorizationHeader);
+        return ResponseEntity.ok("Logout successful");
     }
 
     // Processes a login request and returns the login response with HTTP 200.

@@ -7,6 +7,7 @@ import java.time.Duration;
  * Keeps Redis access separate from user and note business services.
  */
 
+// UC17: Token and OTP Caching
 // UC15: Redis Integration
 public interface RedisService {
 

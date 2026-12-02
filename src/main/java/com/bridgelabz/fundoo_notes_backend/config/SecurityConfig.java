@@ -14,6 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Exposes a BCrypt password encoder as a reusable Spring bean.
  */
 
+// UC17: Token and OTP Caching
 // UC9: Implement NoteService and NoteController for Create and Read Operations
 // UC15: Redis Integration
 // UC6: Add Password Encoding and Token Generation Utility
@@ -27,7 +28,12 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(HttpMethod.POST, "/api/users/register", "/api/users/login").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/users/register",
+                                "/api/users/login",
+                                "/api/users/logout",
+                                "/api/users/password-reset/request",
+                                "/api/users/password-reset/confirm").permitAll()
                         .requestMatchers("/api/notes/**").permitAll()
                         .requestMatchers("/api/redis-test/**").permitAll()
                         .anyRequest().authenticated()

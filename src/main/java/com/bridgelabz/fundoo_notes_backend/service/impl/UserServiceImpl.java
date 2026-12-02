@@ -11,6 +11,7 @@ import com.bridgelabz.fundoo_notes_backend.exception.UserNotFoundException;
 import com.bridgelabz.fundoo_notes_backend.messaging.UserRegistrationEvent;
 import com.bridgelabz.fundoo_notes_backend.messaging.UserRegistrationProducer;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
+import com.bridgelabz.fundoo_notes_backend.service.TokenAndOtpCacheService;
 import com.bridgelabz.fundoo_notes_backend.service.UserService;
 import com.bridgelabz.fundoo_notes_backend.util.TokenUtil;
 import org.slf4j.Logger;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
  * Uses BCrypt password verification and signed JWT generation for successful logins.
  */
 
+// UC17: Token and OTP Caching
 // UC13: Implement JMS-Based Asynchronous Messaging
 // UC11: Add Logging Statements at Important Service Points
 // UC7: Add Global Exception Classes and Handler
@@ -35,16 +37,19 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final TokenUtil tokenUtil;
     private final UserRegistrationProducer registrationProducer;
+    private final TokenAndOtpCacheService tokenAndOtpCacheService;
 
     // Injects repository, password encoding, and JWT utility dependencies.
     public UserServiceImpl(UserRepository userRepository,
                            PasswordEncoder passwordEncoder,
                            TokenUtil tokenUtil,
-                           UserRegistrationProducer registrationProducer) {
+                           UserRegistrationProducer registrationProducer,
+                           TokenAndOtpCacheService tokenAndOtpCacheService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenUtil = tokenUtil;
         this.registrationProducer = registrationProducer;
+        this.tokenAndOtpCacheService = tokenAndOtpCacheService;
     }
 
     // Registers a new user after checking for an existing email address.
@@ -67,6 +72,13 @@ public class UserServiceImpl implements UserService {
         return new UserResponseDto(savedUser.getId(), savedUser.getFirstName(), savedUser.getEmail());
     }
 
+    // Invalidates the supplied bearer token by adding it to the Redis blacklist.
+    @Override
+    public void logout(String authorizationHeader) {
+        tokenUtil.blacklistToken(authorizationHeader);
+        log.info("Bearer token invalidated successfully");
+    }
+
     // Verifies credentials and generates a JWT after a successful login.
     @Override
     public LoginResponseDto login(LoginRequestDto requestDto) {
@@ -83,6 +95,12 @@ public class UserServiceImpl implements UserService {
 
         log.debug("Password matched successfully for user ID {}", user.getId());
         String token = tokenUtil.generateToken(user.getId());
+        long remainingValidityMillis = tokenUtil.getRemainingValidityMillis("Bearer " + token);
+        tokenAndOtpCacheService.storeTokenMetadata(
+                token,
+                user.getId(),
+                java.time.Duration.ofMillis(remainingValidityMillis)
+        );
         log.info("Login successful for user ID {}", user.getId());
         return new LoginResponseDto(token, "Login successful");
     }

@@ -11,6 +11,7 @@ import java.time.Duration;
  * Supports permanent values and values with optional expiration durations.
  */
 
+// UC17: Token and OTP Caching
 // UC15: Redis Integration
 @Service
 public class RedisServiceImpl implements RedisService {
