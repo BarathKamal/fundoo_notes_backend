@@ -38,4 +38,6 @@ Integrate ActiveMQ JMS messaging for asynchronous registration notifications aft
 Integrate RabbitMQ note-created events with a direct exchange, durable queue, routing key, JSON serialization, producer, and consumer.
 #### Use Case 15: Redis Integration
 Integrate Redis key-value storage with a configurable RedisTemplate and dedicated set, get, and delete test endpoints.
+#### Use Case 16: Spring Caching with Redis
+Configure Redis-backed Spring caching with JSON note serialization and ownership-safe cache keys.
 
