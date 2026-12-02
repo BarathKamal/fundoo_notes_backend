@@ -36,4 +36,6 @@ Add structured SLF4J INFO, DEBUG, and WARN logging to important user and note se
 Integrate ActiveMQ JMS messaging for asynchronous registration notifications after successful user registration.
 #### Use Case 14: Implement RabbitMQ-Based Asynchronous Messaging
 Integrate RabbitMQ note-created events with a direct exchange, durable queue, routing key, JSON serialization, producer, and consumer.
+#### Use Case 15: Redis Integration
+Integrate Redis key-value storage with a configurable RedisTemplate and dedicated set, get, and delete test endpoints.
 
