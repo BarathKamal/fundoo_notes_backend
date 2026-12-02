@@ -29,6 +29,7 @@ import java.util.Map;
  * Reads notes from MySQL, validates them, and logs processed note identifiers.
  */
 
+// UC19: Excel Integration
 // UC18: Spring Batch Integration
 @Configuration
 @EnableBatchProcessing

@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Protects against duplicate simultaneous launches and validates JWT identity.
  */
 
+// UC19: Excel Integration
 // UC18: Spring Batch Integration
 @Service
 public class NoteBatchService {

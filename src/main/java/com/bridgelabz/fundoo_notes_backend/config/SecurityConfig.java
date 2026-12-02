@@ -14,6 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Exposes a BCrypt password encoder as a reusable Spring bean.
  */
 
+// UC19: Excel Integration
 // UC18: Spring Batch Integration
 // UC17: Token and OTP Caching
 // UC9: Implement NoteService and NoteController for Create and Read Operations
@@ -38,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/notes/**").permitAll()
                         .requestMatchers("/api/redis-test/**").permitAll()
                         .requestMatchers("/api/batch/jobs/notes/**").permitAll()
+                        .requestMatchers("/api/batch/excel/notes/**").permitAll()
                         .anyRequest().authenticated()
                 );
         return http.build();

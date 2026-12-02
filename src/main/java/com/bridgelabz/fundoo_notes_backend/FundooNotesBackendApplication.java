@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * It initializes and launches the Spring Boot application.
  */
 
+// UC21: Spring Cloud Integration
 // uc1: create the spring boot project
 @SpringBootApplication
 public class FundooNotesBackendApplication {

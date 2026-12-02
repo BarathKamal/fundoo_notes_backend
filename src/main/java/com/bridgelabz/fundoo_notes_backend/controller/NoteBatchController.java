@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
  * JWT validation and duplicate-run protection are delegated to the batch service.
  */
 
+// UC19: Excel Integration
 // UC18: Spring Batch Integration
 @RestController
 @RequestMapping("/api/batch/jobs/notes")
