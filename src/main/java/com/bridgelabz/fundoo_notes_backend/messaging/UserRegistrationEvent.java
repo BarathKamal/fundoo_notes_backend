@@ -8,8 +8,8 @@ import lombok.Setter;
 import java.io.Serializable;
 
 /**
- * Represents the registration information sent through the asynchronous JMS queue.
- * Contains only the email address needed for downstream verification notification.
+ * Represents internal registration notification data before queue publication.
+ * The JMS queue transports the recipient email as text to avoid object deserialization.
  */
 
 // UC13: Implement JMS-Based Asynchronous Messaging

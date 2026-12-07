@@ -80,7 +80,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Retrieves all notes owned by the authenticated user identified in the token.
-    @Cacheable(cacheNames = "notes", key = "@tokenUtil.extractUserId(#authorizationHeader)")
+    @Cacheable(cacheNames = "notesByUser", key = "@tokenUtil.extractUserId(#authorizationHeader)")
     @Override
     public List<NoteResponseDto> getAllNotes(String authorizationHeader) {
         Long userId = tokenUtil.extractUserId(authorizationHeader);
@@ -92,14 +92,14 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Retrieves one owned note and caches it under the authenticated user and note IDs.
-    @Cacheable(cacheNames = "notes", key = "@tokenUtil.extractUserId(#authorizationHeader) + ':' + #noteId")
+    @Cacheable(cacheNames = "noteById", key = "@tokenUtil.extractUserId(#authorizationHeader) + ':' + #noteId")
     @Override
     public NoteResponseDto getNoteById(Long noteId, String authorizationHeader) {
         return toResponseDto(findOwnedNote(noteId, authorizationHeader));
     }
 
     // Updates editable fields on an owned note and refreshes its cache entry.
-    @CachePut(cacheNames = "notes", key = "@tokenUtil.extractUserId(#authorizationHeader) + ':' + #noteId")
+    @CachePut(cacheNames = "noteById", key = "@tokenUtil.extractUserId(#authorizationHeader) + ':' + #noteId")
     @Override
     public NoteResponseDto updateNote(Long noteId,
                                       NoteUpdateRequestDto requestDto,
@@ -113,7 +113,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Permanently deletes an owned note and evicts its cache entry.
-    @CacheEvict(cacheNames = "notes", key = "@tokenUtil.extractUserId(#authorizationHeader) + ':' + #noteId")
+    @CacheEvict(cacheNames = "noteById", key = "@tokenUtil.extractUserId(#authorizationHeader) + ':' + #noteId")
     @Override
     public void deleteNote(Long noteId, String authorizationHeader) {
         Note note = findOwnedNote(noteId, authorizationHeader);
@@ -138,7 +138,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Toggles only the pinned state of a note owned by the authenticated user.
-    @CachePut(cacheNames = "notes", key = "@tokenUtil.extractUserId(#token) + ':' + #noteId")
+    @CachePut(cacheNames = "noteById", key = "@tokenUtil.extractUserId(#token) + ':' + #noteId")
     @Override
     public NoteResponseDto pinNote(Long noteId, String token) {
         Note note = findOwnedNote(noteId, token);
@@ -149,7 +149,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Toggles only the archived state of a note owned by the authenticated user.
-    @CachePut(cacheNames = "notes", key = "@tokenUtil.extractUserId(#token) + ':' + #noteId")
+    @CachePut(cacheNames = "noteById", key = "@tokenUtil.extractUserId(#token) + ':' + #noteId")
     @Override
     public NoteResponseDto archiveNote(Long noteId, String token) {
         Note note = findOwnedNote(noteId, token);
@@ -160,7 +160,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     // Toggles only the trashed state of a note owned by the authenticated user.
-    @CachePut(cacheNames = "notes", key = "@tokenUtil.extractUserId(#token) + ':' + #noteId")
+    @CachePut(cacheNames = "noteById", key = "@tokenUtil.extractUserId(#token) + ':' + #noteId")
     @Override
     public NoteResponseDto trashNote(Long noteId, String token) {
         Note note = findOwnedNote(noteId, token);

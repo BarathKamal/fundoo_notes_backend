@@ -1,8 +1,8 @@
 package com.bridgelabz.fundoo_notes_backend.service;
 
 /**
- * Defines reusable password-reset operations backed by Redis OTP caching.
- * It does not deliver email or SMS messages.
+ * Defines reusable password-reset operations backed by Redis OTP caching and email delivery.
+ * OTP generation, expiry, validation, and password replacement stay in the existing flow.
  */
 
 // UC17: Token and OTP Caching

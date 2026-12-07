@@ -8,7 +8,6 @@ import com.bridgelabz.fundoo_notes_backend.entity.User;
 import com.bridgelabz.fundoo_notes_backend.exception.InvalidCredentialsException;
 import com.bridgelabz.fundoo_notes_backend.exception.UserAlreadyExistsException;
 import com.bridgelabz.fundoo_notes_backend.exception.UserNotFoundException;
-import com.bridgelabz.fundoo_notes_backend.messaging.UserRegistrationEvent;
 import com.bridgelabz.fundoo_notes_backend.messaging.UserRegistrationProducer;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
 import com.bridgelabz.fundoo_notes_backend.service.TokenAndOtpCacheService;
@@ -67,7 +66,7 @@ public class UserServiceImpl implements UserService {
 
         log.debug("Encoding password and saving registration for user ID lookup");
         User savedUser = userRepository.save(user);
-        registrationProducer.publishRegistration(new UserRegistrationEvent(savedUser.getEmail()));
+        registrationProducer.publishRegistration(savedUser.getEmail());
         log.info("User registered successfully with user ID {}", savedUser.getId());
         return new UserResponseDto(savedUser.getId(), savedUser.getFirstName(), savedUser.getEmail());
     }

@@ -1,9 +1,11 @@
 package com.bridgelabz.fundoo_notes_backend.service.impl;
 
 import com.bridgelabz.fundoo_notes_backend.entity.User;
+import com.bridgelabz.fundoo_notes_backend.exception.EmailDeliveryException;
 import com.bridgelabz.fundoo_notes_backend.exception.InvalidCredentialsException;
 import com.bridgelabz.fundoo_notes_backend.exception.UserNotFoundException;
 import com.bridgelabz.fundoo_notes_backend.repository.UserRepository;
+import com.bridgelabz.fundoo_notes_backend.service.EmailService;
 import com.bridgelabz.fundoo_notes_backend.service.PasswordResetService;
 import com.bridgelabz.fundoo_notes_backend.service.TokenAndOtpCacheService;
 import org.slf4j.Logger;
@@ -27,15 +29,19 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenAndOtpCacheService tokenAndOtpCacheService;
+    private final EmailService emailService;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    // Injects user persistence, password encoding, and OTP cache dependencies.
+    // UC23: SMTP and Mailpit Integration
+    // Injects persistence, password encoding, OTP cache, and email delivery dependencies.
     public PasswordResetServiceImpl(UserRepository userRepository,
                                     PasswordEncoder passwordEncoder,
-                                    TokenAndOtpCacheService tokenAndOtpCacheService) {
+                                    TokenAndOtpCacheService tokenAndOtpCacheService,
+                                    EmailService emailService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenAndOtpCacheService = tokenAndOtpCacheService;
+        this.emailService = emailService;
     }
 
     // Generates and caches a six-digit OTP for an existing user email.
@@ -45,7 +51,14 @@ public class PasswordResetServiceImpl implements PasswordResetService {
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         int otpNumber = secureRandom.nextInt(900000) + 100000;
-        tokenAndOtpCacheService.storeOtp(email, String.valueOf(otpNumber));
+        String otp = String.valueOf(otpNumber);
+        tokenAndOtpCacheService.storeOtp(email, otp);
+        try {
+            emailService.sendPasswordResetOtp(email, otp);
+        } catch (EmailDeliveryException exception) {
+            tokenAndOtpCacheService.deleteOtp(email);
+            throw exception;
+        }
         log.info("Password-reset OTP requested for user ID {}", user.getId());
     }
 

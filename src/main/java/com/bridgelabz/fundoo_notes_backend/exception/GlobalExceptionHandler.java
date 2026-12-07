@@ -55,6 +55,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(createErrorResponse(exception.getMessage(), status));
     }
 
+    // Returns a safe service-unavailable response when outbound email delivery fails.
+    @ExceptionHandler(EmailDeliveryException.class)
+    public ResponseEntity<ErrorResponse> handleEmailDeliveryFailure(EmailDeliveryException exception) {
+        HttpStatus status = HttpStatus.SERVICE_UNAVAILABLE;
+        logger.error("Outbound email delivery failed");
+        return ResponseEntity.status(status)
+                .body(createErrorResponse("Email delivery is temporarily unavailable", status));
+    }
+
     // Handles request DTO bean-validation failures and returns the first clear field message.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException exception) {

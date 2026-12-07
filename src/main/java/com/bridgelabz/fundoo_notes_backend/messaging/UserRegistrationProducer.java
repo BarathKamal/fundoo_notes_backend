@@ -24,9 +24,9 @@ public class UserRegistrationProducer {
         this.jmsTemplate = jmsTemplate;
     }
 
-    // Publishes a registration event containing only the user's email address.
-    public void publishRegistration(UserRegistrationEvent event) {
-        jmsTemplate.convertAndSend(REGISTRATION_QUEUE, event);
+    // Publishes the email address as a text message to avoid Java object deserialization on the broker.
+    public void publishRegistration(String email) {
+        jmsTemplate.convertAndSend(REGISTRATION_QUEUE, email);
         log.info("Published registration message for user registration event");
     }
 }
