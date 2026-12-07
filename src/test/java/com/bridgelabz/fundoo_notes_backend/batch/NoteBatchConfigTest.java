@@ -20,6 +20,8 @@ import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.batch.infrastructure.item.database.JdbcPagingItemReader;
 import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
+import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,6 +37,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -57,7 +60,7 @@ import static org.mockito.Mockito.when;
 @SpringBatchTest
 @ActiveProfiles("test")
 @ExtendWith(OutputCaptureExtension.class)
-class NoteBatchIntegrationTest {
+class NoteBatchConfigTest {
 
     @Autowired
     private JobOperatorTestUtils jobOperatorTestUtils;
@@ -94,6 +97,16 @@ class NoteBatchIntegrationTest {
     private final List<Long> createdNoteIds = new ArrayList<>();
     private final List<Long> createdUserIds = new ArrayList<>();
     private final List<JobExecution> createdExecutions = new ArrayList<>();
+
+    // Confirms the main batch configuration exposes the expected job metadata.
+    @Test
+    void batchConfigurationDeclaresCoreMetadata() {
+        assertAll(
+                () -> assertNotNull(NoteBatchConfig.class.getAnnotation(Configuration.class)),
+                () -> assertNotNull(NoteBatchConfig.class.getAnnotation(EnableBatchProcessing.class)),
+                () -> assertEquals("noteProcessingJob", NoteBatchConfig.JOB_NAME)
+        );
+    }
 
     // Initializes the Spring Batch test utility with the configured note job.
     @BeforeEach
