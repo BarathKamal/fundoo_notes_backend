@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
  */
 
 // UC19: Excel Integration
-class NoteExcelImportTest {
+class NoteExcelProcessorTest {
 
     private Path temporaryWorkbook;
 

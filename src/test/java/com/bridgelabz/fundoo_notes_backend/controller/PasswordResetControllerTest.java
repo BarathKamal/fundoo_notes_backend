@@ -5,6 +5,8 @@ import com.bridgelabz.fundoo_notes_backend.dto.request.PasswordResetRequestDto;
 import com.bridgelabz.fundoo_notes_backend.service.PasswordResetService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.Map;
 
@@ -46,4 +48,13 @@ class PasswordResetControllerTest {
         assertEquals(Map.of("message", "Password reset successful"), response.getBody());
         verify(passwordResetService).resetPassword("user@example.com", "123456", "new-password");
     }
+
+    // Confirms both password reset endpoints share the expected route prefix.
+    @Test void declaresPasswordResetBaseRoute() { assertEquals("/api/users/password-reset",PasswordResetController.class.getAnnotation(RequestMapping.class).value()[0]); }
+
+    // Confirms the request operation is mapped to its request route.
+    @Test void declaresRequestRoute() throws Exception { assertEquals("/request",PasswordResetController.class.getMethod("requestReset",PasswordResetRequestDto.class).getAnnotation(PostMapping.class).value()[0]); }
+
+    // Confirms the confirmation operation is mapped to its confirm route.
+    @Test void declaresConfirmRoute() throws Exception { assertEquals("/confirm",PasswordResetController.class.getMethod("confirmReset",PasswordResetConfirmDto.class).getAnnotation(PostMapping.class).value()[0]); }
 }

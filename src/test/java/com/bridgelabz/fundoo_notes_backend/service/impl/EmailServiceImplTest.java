@@ -65,4 +65,21 @@ class EmailServiceImplTest {
         assertThrows(EmailDeliveryException.class,
                 () -> emailService.sendPasswordResetOtp("user@example.com", "123456"));
     }
+
+    // Verifies registration mail uses the configured sender address.
+    @Test
+    void usesConfiguredSenderForRegistrationNotification() {
+        emailService.sendRegistrationNotification("new-user@example.com");
+        ArgumentCaptor<SimpleMailMessage> messageCaptor = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender).send(messageCaptor.capture());
+        assertEquals("noreply@fundoo.local", messageCaptor.getValue().getFrom());
+    }
+
+    // Verifies registration SMTP failures are wrapped consistently.
+    @Test
+    void propagatesRegistrationSmtpFailure() {
+        doThrow(new MailSendException("SMTP unavailable")).when(mailSender).send(any(SimpleMailMessage.class));
+        assertThrows(EmailDeliveryException.class,
+                () -> emailService.sendRegistrationNotification("new-user@example.com"));
+    }
 }
